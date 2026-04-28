@@ -502,6 +502,7 @@ gog keep delete <noteId> --account you@yourdomain.com --force
 - `GOG_ENABLE_COMMANDS` - Comma-separated allowlist of commands; dot paths allowed (e.g., `calendar,tasks,gmail.search`)
 - `GOG_DISABLE_COMMANDS` - Comma-separated denylist of commands; dot paths allowed (e.g., `gmail.send,gmail.drafts.send`)
 - `GOG_GMAIL_NO_SEND` - Block Gmail send operations
+- `GOG_GMAIL_ALLOWED_RECIPIENTS` - Comma-separated allowlist of Gmail recipients; `@example.com` matches a whole domain
 - `GOG_KEYRING_SERVICE_NAME` - Override the keyring namespace/service name (default: `gogcli`)
 
 ### Config File (JSON5)
@@ -540,6 +541,8 @@ Example (JSON5 supports comments and trailing commas):
   no_send_accounts: {
     "agent@example.com": true,
   },
+  // Optional safety guard: allowlist Gmail recipients; "@domain.com" matches any address with that domain
+  gmail_allowed_recipients: ["alice@example.com", "@partner.com"],
 }
 ```
 
@@ -1802,6 +1805,7 @@ All commands support these flags:
 - `--enable-commands <csv>` - Allowlist commands; dot paths allowed (e.g., `calendar,tasks,gmail.search`)
 - `--disable-commands <csv>` - Denylist commands; dot paths allowed (e.g., `gmail.send,gmail.drafts.send`)
 - `--gmail-no-send` - Block Gmail send operations
+- `--gmail-allowed-recipients <csv>` - Allowlist Gmail recipients; `@example.com` matches a whole domain
 - `--json` - Output JSON to stdout (best for scripting)
 - `--plain` - Output stable, parseable text to stdout (TSV; no colors)
 - `--color <mode>` - Color mode: `auto`, `always`, or `never` (default: auto)

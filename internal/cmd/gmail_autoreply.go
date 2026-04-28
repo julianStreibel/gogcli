@@ -31,18 +31,19 @@ type GmailAutoReplyCmd struct {
 }
 
 type gmailAutoReplyInput struct {
-	Query     string
-	Max       int64
-	Subject   string
-	Body      string
-	BodyHTML  string
-	From      string
-	ReplyTo   string
-	Label     string
-	Archive   bool
-	MarkRead  bool
-	SkipBulk  bool
-	AllowSelf bool
+	Query             string
+	Max               int64
+	Subject           string
+	Body              string
+	BodyHTML          string
+	From              string
+	ReplyTo           string
+	Label             string
+	Archive           bool
+	MarkRead          bool
+	SkipBulk          bool
+	AllowSelf         bool
+	AllowedRecipients []string
 }
 
 type gmailAutoReplyResult struct {
@@ -87,19 +88,24 @@ func (c *GmailAutoReplyCmd) Run(ctx context.Context, flags *RootFlags) error {
 		return usage("--max must be > 0")
 	}
 
+	allowedRecipients, err := effectiveAllowedRecipients(flags)
+	if err != nil {
+		return err
+	}
 	input := gmailAutoReplyInput{
-		Query:     query,
-		Max:       resultLimit,
-		Subject:   strings.TrimSpace(c.Subject),
-		Body:      body,
-		BodyHTML:  c.BodyHTML,
-		From:      strings.TrimSpace(c.From),
-		ReplyTo:   strings.TrimSpace(c.ReplyTo),
-		Label:     label,
-		Archive:   c.Archive,
-		MarkRead:  c.MarkRead,
-		SkipBulk:  c.SkipBulk,
-		AllowSelf: c.AllowSelf,
+		Query:             query,
+		Max:               resultLimit,
+		Subject:           strings.TrimSpace(c.Subject),
+		Body:              body,
+		BodyHTML:          c.BodyHTML,
+		From:              strings.TrimSpace(c.From),
+		ReplyTo:           strings.TrimSpace(c.ReplyTo),
+		Label:             label,
+		Archive:           c.Archive,
+		MarkRead:          c.MarkRead,
+		SkipBulk:          c.SkipBulk,
+		AllowSelf:         c.AllowSelf,
+		AllowedRecipients: allowedRecipients,
 	}
 	if dryRunErr := dryRunExit(ctx, flags, "gmail.autoreply", map[string]any{
 		"query":         input.Query,
@@ -231,6 +237,14 @@ func runGmailAutoReply(ctx context.Context, svc *gmail.Service, account string, 
 		if len(recipients) == 0 {
 			result.Action = autoReplyActionSkipped
 			result.Reason = "no_reply_recipient"
+			summary.Results = append(summary.Results, result)
+			summary.Skipped++
+			continue
+		}
+		if disallowed := firstDisallowedRecipient(input.AllowedRecipients, recipients); disallowed != "" {
+			result.Action = autoReplyActionSkipped
+			result.Reason = "recipient_not_allowed"
+			result.ReplyTo = disallowed
 			summary.Results = append(summary.Results, result)
 			summary.Skipped++
 			continue

@@ -159,6 +159,10 @@ func (c *GmailSendCmd) Run(ctx context.Context, flags *RootFlags) error {
 
 	bccRecipients := splitCSV(c.Bcc)
 
+	if err := checkRecipientsAllowed(flags, toRecipients, ccRecipients, bccRecipients); err != nil {
+		return err
+	}
+
 	atts := attachmentsFromPaths(attachPaths)
 
 	var trackingCfg *tracking.Config

@@ -151,11 +151,12 @@ Environment:
 - `GOG_ENABLE_COMMANDS=calendar,tasks,gmail.search` (optional allowlist; dot paths allowed)
 - `GOG_DISABLE_COMMANDS=gmail.send,gmail.drafts.send` (optional denylist; dot paths allowed)
 - `GOG_GMAIL_NO_SEND=1` (block Gmail send operations)
+- `GOG_GMAIL_ALLOWED_RECIPIENTS=alice@example.com,@partner.com` (allowlist Gmail recipients; `@domain` entries match any address with that domain)
 - `config.json` can also set `keyring_backend` (JSON5; env vars take precedence)
 - `config.json` can also set `default_timezone` (IANA name or `UTC`)
 - `config.json` can also set `account_aliases` for `gog auth alias` (JSON5)
 - `config.json` can also set `account_clients` (email -> client) and `client_domains` (domain -> client)
-- `config.json` can also set `gmail_no_send` and `no_send_accounts` for send guards
+- `config.json` can also set `gmail_no_send`, `no_send_accounts`, and `gmail_allowed_recipients` for send guards
 
 Flag aliases:
 - `--out` also accepts `--output`.
