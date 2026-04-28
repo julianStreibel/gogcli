@@ -229,6 +229,10 @@ func (c *GmailDraftsSendCmd) Run(ctx context.Context, flags *RootFlags) error {
 		return err
 	}
 
+	if err := checkDraftRecipientsAllowed(ctx, svc, flags, draftID); err != nil {
+		return err
+	}
+
 	msg, err := svc.Users.Drafts.Send("me", &gmail.Draft{Id: draftID}).Do()
 	if err != nil {
 		return err

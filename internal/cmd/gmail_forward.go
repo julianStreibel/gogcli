@@ -110,6 +110,10 @@ func (c *GmailForwardCmd) Run(ctx context.Context, flags *RootFlags) error {
 	ccRecipients := splitCSV(c.Cc)
 	bccRecipients := splitCSV(c.Bcc)
 
+	if err := checkRecipientsAllowed(flags, toRecipients, ccRecipients, bccRecipients); err != nil {
+		return err
+	}
+
 	msg, err := buildGmailMessage(sendMessageOptions{
 		FromAddr:    from.header,
 		Subject:     fwdSubject,
